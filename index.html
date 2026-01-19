@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Fear-in-Failure-out</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #050816;
+      --bg-alt: #0b1020;
+      --accent: #ff6b6b;
+      --accent-soft: #ffb347;
+      --accent-2: #4fd1c5;
+      --text: #f7fafc;
+      --muted: #a0aec0;
+      --card: #111827;
+      --border: #2d3748;
+      --danger: #f56565;
+      --success: #48bb78;
+      --info: #63b3ed;
+      --radius: 14px;
+      --shadow-soft: 0 18px 45px rgba(0, 0, 0, 0.55);
+      --shadow-button: 0 10px 25px rgba(0, 0, 0, 0.4);
+      --transition-fast: 0.18s ease-out;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Text",
+        "Segoe UI", sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #1a365d 0, #050816 45%, #000 100%);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 1100px;
+      background: linear-gradient(135deg, #111827 0%, #050816 60%, #111827 100%);
+      border-radius: 24px;
+      box-shadow: var(--shadow-soft);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .glow-orb {
+      position: absolute;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(79, 209, 197, 0.35), transparent 70%);
+      filter: blur(2px);
+      top: -80px;
+      right: -80px;
+      pointer-events: none;
+      opacity: 0.7;
+    }
+
+    .glow-orb.secondary {
+      width: 220px;
+      height: 220px;
+      background: radial-gradient(circle, rgba(255, 107, 107, 0.3), transparent 70%);
+      top: auto;
+      bottom: -60px;
+      left: -60px;
+    }
+
+    .content {
+      position: relative;
+      padding: 28px 28px 32px;
+    }
+
+    /* Intro screen */
+    #intro-screen {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      align-items: center;
+      justify-content: center;
+      min-height: 420px;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .badge-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--accent-2);
+      box-shadow: 0 0 12px rgba(79, 209, 197, 0.9);
+    }
+
+    .title {
+      font-size: 32px;
+      line-height: 1.2;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .title span {
+      background: linear-gradient(120deg, #ff6b6b, #ffb347, #4fd1c5);
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .subtitle {
+      max-width: 520px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .name-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 8px;
+      width: 100%;
+      max-width: 420px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      text-align: left;
+    }
+
+    .input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast),
+        transform var(--transition-fast), background var(--transition-fast);
+    }
+
+    .input::placeholder {
+      color: #4a5568;
+    }
+
+    .input:focus {
+      border-color: var(--accent-2);
+      box-shadow: 0 0 0 1px rgba(79, 209, 197, 0.4);
+      transform: translateY(-1px);
+      background: #020617;
+    }
+
+    .primary-button {
+      margin-top: 18px;
+      padding: 10px 26px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #ff6b6b, #ffb347);
+      color: #1a202c;
+      font-weight: 600;
+      font-size: 14px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: var(--shadow-button);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast),
+        filter var(--transition-fast);
+    }
+
+    .primary-button span.icon {
+      font-size: 16px;
+      transform: translateY(1px);
+    }
+
+    .primary-button:hover {
+      transform: translateY(-1px) scale(1.01);
+      filter: brightness(1.05);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.6);
+    }
+
+    .primary-button:active {
+      transform: translateY(0) scale(0.99);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.5);
+    }
+
+    .microcopy {
+      margin-top: 10px;
+      font-size: 11px;
+      color: var(--muted);
+      opacity: 0.9;
+    }
+
+    /* Main app */
+    #app-screen {
+      display: none;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .app-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+
+    .app-title {
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+    }
+
+    .app-title span {
+      color: var(--accent-soft);
+    }
+
+    .user-tag {
+      font-size: 13px;
+      color: var(--muted);
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      background: rgba(15, 23, 42, 0.9);
+    }
+
+    .user-tag strong {
+      color: var(--accent-2);
+      font-weight: 600;
+    }
+
+    .app-subtitle {
+      font-size: 13px;
+      color: var(--muted);
+      max-width: 520px;
+    }
+
+    .pill-highlight {
+      color: var(--accent-2);
+      font-weight: 500;
+    }
+
+    .table-card {
+      margin-top: 8px;
+      background: radial-gradient(circle at top left, rgba(79, 209, 197, 0.12), transparent 55%),
+        radial-gradient(circle at bottom right, rgba(255, 107, 107, 0.12), transparent 55%),
+        var(--card);
+      border-radius: var(--radius);
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      padding: 14px 14px 16px;
+      overflow: hidden;
+    }
+
+    .table-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .toolbar-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      background: rgba(15, 23, 42, 0.9);
+    }
+
+    .toolbar-pill strong {
+      color: var(--accent-soft);
+      font-weight: 600;
+    }
+
+    .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ghost-button {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(148, 163, 184, 0.5);
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--muted);
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: background var(--transition-fast), border-color var(--transition-fast),
+        transform var(--transition-fast), color var(--transition-fast);
+    }
+
+    .ghost-button:hover {
+      background: rgba(15, 23, 42, 1);
+      border-color: var(--accent-2);
+      color: var(--text);
+      transform: translateY(-1px);
+    }
+
+    .ghost-button.danger:hover {
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .ghost-button span.icon {
+      font-size: 14px;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      background: rgba(15, 23, 42, 0.9);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+    }
+
+    thead {
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(15, 23, 42, 0.9));
+    }
+
+    th,
+    td {
+      padding: 10px 10px;
+      font-size: 13px;
+      border-bottom: 1px solid rgba(55, 65, 81, 0.8);
+      text-align: left;
+    }
+
+    th {
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background: rgba(15, 23, 42, 0.95);
+    }
+
+    .select,
+    .cell-input,
+    .cell-quote {
+      width: 100%;
+      border-radius: 8px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      background: rgba(15, 23, 42, 0.95);
+      color: var(--text);
+      font-size: 13px;
+      padding: 7px 8px;
+      outline: none;
+      transition: border-color var(--transition-fast), box-shadow var(--transition-fast),
+        background var(--transition-fast), transform var(--transition-fast);
+    }
+
+    .select:focus,
+    .cell-input:focus,
+    .cell-quote:focus {
+      border-color: var(--accent-2);
+      box-shadow: 0 0 0 1px rgba(79, 209, 197, 0.4);
+      background: #020617;
+      transform: translateY(-1px);
+    }
+
+    .cell-input[type="number"] {
+      text-align: right;
+    }
+
+    .cell-input[readonly] {
+      background: rgba(15, 23, 42, 0.8);
+      border-style: dashed;
+      color: var(--muted);
+    }
+
+    .cell-quote {
+      resize: vertical;
+      min-height: 40px;
+      max-height: 90px;
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .delete-row-btn {
+      border-radius: 999px;
+      border: none;
+      background: rgba(248, 113, 113, 0.12);
+      color: var(--danger);
+      padding: 6px 9px;
+      cursor: pointer;
+      font-size: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background var(--transition-fast), transform var(--transition-fast),
+        box-shadow var(--transition-fast);
+    }
+
+    .delete-row-btn:hover {
+      background: rgba(248, 113, 113, 0.22);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.5);
+    }
+
+    .delete-row-btn:active {
+      transform: translateY(0);
+      box-shadow: none;
+    }
+
+    .remaining-chip {
+      font-size: 12px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      min-width: 60px;
+      border: 1px solid rgba(55, 65, 81, 0.9);
+      background: rgba(15, 23, 42, 0.9);
+    }
+
+    .remaining-chip.low {
+      border-color: var(--success);
+      color: var(--success);
+      background: rgba(56, 161, 105, 0.08);
+    }
+
+    .remaining-chip.mid {
+      border-color: var(--info);
+      color: var(--info);
+      background: rgba(99, 179, 237, 0.08);
+    }
+
+    .remaining-chip.high {
+      border-color: var(--danger);
+      color: var(--danger);
+      background: rgba(245, 101, 101, 0.08);
+    }
+
+    .footer-bar {
+      margin-top: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .footer-note {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .footer-note strong {
+      color: var(--accent-soft);
+      font-weight: 600;
+    }
+
+    .download-button {
+      padding: 8px 18px;
+      border-radius: 999px;
+      border: none;
+      background: linear-gradient(135deg, #4fd1c5, #63b3ed);
+      color: #0b1120;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: var(--shadow-button);
+      transition: transform var(--transition-fast), box-shadow var(--transition-fast),
+        filter var(--transition-fast);
+    }
+
+    .download-button span.icon {
+      font-size: 16px;
+    }
+
+    .download-button:hover {
+      transform: translateY(-1px) scale(1.01);
+      filter: brightness(1.05);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.6);
+    }
+
+    .download-button:active {
+      transform: translateY(0) scale(0.99);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Print styles for PDF */
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+
+      .app-shell {
+        box-shadow: none;
+        border-radius: 0;
+        border: none;
+      }
+
+      .glow-orb {
+        display: none;
+      }
+
+      #intro-screen {
+        display: none !important;
+      }
+
+      .download-button,
+      .ghost-button,
+      .delete-row-btn {
+        display: none !important;
+      }
+
+      .content {
+        padding: 16px 18px 18px;
+      }
+
+      .table-wrapper {
+        overflow: visible;
+      }
+
+      table {
+        min-width: 100%;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .content {
+        padding: 20px 18px 22px;
+      }
+
+      .title {
+        font-size: 26px;
+      }
+
+      .app-title {
+        font-size: 18px;
+      }
+
+      .table-card {
+        padding: 12px 10px 14px;
+      }
+
+      .table-wrapper {
+        border-radius: 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="glow-orb"></div>
+    <div class="glow-orb secondary"></div>
+
+    <div class="content">
+      <!-- Intro Screen -->
+      <section id="intro-screen">
+        <div class="badge">
+          <span class="badge-dot"></span>
+          Fear-in-Failure-out • Progress Journal
+        </div>
+        <h1 class="title">
+          Turn your <span>missed goals</span> into a map<br />for your next breakthrough.
+        </h1>
+        <p class="subtitle">
+          Capture what didn’t happen today, this week, or this month—then watch it turn into a
+          clear, honest snapshot of how far you are from where you want to be.
+        </p>
+
+        <div class="name-grid">
+          <div>
+            <div class="field-label">First Name</div>
+            <input
+              id="firstName"
+              class="input"
+              type="text"
+              placeholder="Kaushal"
+              autocomplete="given-name"
+            />
+          </div>
+          <div>
+            <div class="field-label">Last Name</div>
+            <input
+              id="lastName"
+              class="input"
+              type="text"
+              placeholder="Patel"
+              autocomplete="family-name"
+            />
+          </div>
+        </div>
+
+        <button id="enterBtn" class="primary-button">
+          <span class="icon">➜</span>
+          Enter your progress space
+        </button>
+
+        <p class="microcopy">
+          This page is your written proof—of effort, honesty, and how close you are to your goals.
+        </p>
+      </section>
+
+      <!-- Main App Screen -->
+      <section id="app-screen">
+        <header class="app-header">
+          <div>
+            <div class="app-title">
+              Fear-in-Failure-out <span>Tracker</span>
+            </div>
+            <p class="app-subtitle">
+              Log the goals you didn’t fully hit—by
+              <span class="pill-highlight">type</span>, track your
+              <span class="pill-highlight">progress</span>, and let the quotes remind you that
+              failure is just data.
+            </p>
+          </div>
+          <div class="user-tag" id="userTag"></div>
+        </header>
+
+        <div class="table-card">
+          <div class="table-toolbar">
+            <div class="toolbar-left">
+              <div class="toolbar-pill">
+                Today • This Week • This Month
+              </div>
+              <span>Use one sheet per time frame for clarity.</span>
+            </div>
+            <div class="toolbar-right">
+              <button id="addRowBtn" class="ghost-button">
+                <span class="icon">＋</span>
+                Add row
+              </button>
+              <button id="clearTableBtn" class="ghost-button danger">
+                <span class="icon">🧹</span>
+                Clear all
+              </button>
+            </div>
+          </div>
+
+          <div class="table-wrapper">
+            <table id="goalsTable">
+              <thead>
+                <tr>
+                  <th>Type of goals</th>
+                  <th>List</th>
+                  <th>Achieved (%)</th>
+                  <th>Remaining (%)</th>
+                  <th>Quote to Remember</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody id="tableBody">
+                <!-- Rows injected by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="footer-bar">
+          <p class="footer-note">
+            This sheet is your <strong>written proof</strong> of how far you are from your goals—
+            and how far you’ve already come.
+          </p>
+          <button id="downloadBtn" class="download-button">
+            <span class="icon">⬇</span>
+            Download as PDF
+          </button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    // --- Quotes bank ---
+    const quotes = {
+      lowRemaining: [
+        "You’re closer than you think—keep walking.",
+        "Small gaps mean big growth. Finish the story.",
+        "You’ve already done the hard part. Close the loop.",
+        "Progress this strong deserves a strong finish."
+      ],
+      midRemaining: [
+        "You don’t need more time. You need more focus.",
+        "Halfway is proof you can go all the way.",
+        "Discipline is just choosing what you want most.",
+        "You’re not starting from zero—you’re starting from experience."
+      ],
+      highRemaining: [
+        "The obstacle is the way.",
+        "You have power over your mind—not outside events.",
+        "First, say to yourself what you would be; then do what you have to do.",
+        "Waste no more time arguing what a good person should be. Be one."
+      ]
+    };
+
+    const introScreen = document.getElementById("intro-screen");
+    const appScreen = document.getElementById("app-screen");
+    const enterBtn = document.getElementById("enterBtn");
+    const firstNameInput = document.getElementById("firstName");
+    const lastNameInput = document.getElementById("lastName");
+    const userTag = document.getElementById("userTag");
+
+    const tableBody = document.getElementById("tableBody");
+    const addRowBtn = document.getElementById("addRowBtn");
+    const clearTableBtn = document.getElementById("clearTableBtn");
+    const downloadBtn = document.getElementById("downloadBtn");
+
+    function randomFrom(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function classifyRemaining(rem) {
+      if (rem < 50) return "low";
+      if (rem <= 80) return "mid";
+      return "high";
+    }
+
+    function getQuoteForRemaining(rem) {
+      if (rem < 50) return randomFrom(quotes.lowRemaining);
+      if (rem <= 80) return randomFrom(quotes.midRemaining);
+      return randomFrom(quotes.highRemaining);
+    }
+
+    function createRow() {
+      const tr = document.createElement("tr");
+
+      // Type of goals
+      const typeTd = document.createElement("td");
+      const select = document.createElement("select");
+      select.className = "select";
+      ["Personal", "Professional", "Future"].forEach((optText) => {
+        const opt = document.createElement("option");
+        opt.value = optText.toLowerCase();
+        opt.textContent = optText;
+        select.appendChild(opt);
+      });
+      typeTd.appendChild(select);
+
+      // List
+      const listTd = document.createElement("td");
+      const listInput = document.createElement("input");
+      listInput.type = "text";
+      listInput.className = "cell-input";
+      listInput.placeholder = "e.g. Data structures, portfolio website, gym routine";
+      listTd.appendChild(listInput);
+
+      // Achieved
+      const achievedTd = document.createElement("td");
+      const achievedInput = document.createElement("input");
+      achievedInput.type = "number";
+      achievedInput.min = "0";
+      achievedInput.max = "100";
+      achievedInput.className = "cell-input";
+      achievedInput.placeholder = "0–100";
+      achievedTd.appendChild(achievedInput);
+
+      // Remaining
+      const remainingTd = document.createElement("td");
+      const remainingChip = document.createElement("div");
+      remainingChip.className = "remaining-chip";
+      remainingChip.textContent = "100%";
+      remainingTd.appendChild(remainingChip);
+
+      // Quote
+      const quoteTd = document.createElement("td");
+      const quoteArea = document.createElement("textarea");
+      quoteArea.className = "cell-quote";
+      quoteArea.placeholder = "Quote will appear here based on your remaining gap.";
+      quoteTd.appendChild(quoteArea);
+
+      // Delete
+      const deleteTd = document.createElement("td");
+      const deleteBtn = document.createElement("button");
+      deleteBtn.className = "delete-row-btn";
+      deleteBtn.type = "button";
+      deleteBtn.innerHTML = "✕";
+      deleteTd.appendChild(deleteBtn);
+
+      tr.appendChild(typeTd);
+      tr.appendChild(listTd);
+      tr.appendChild(achievedTd);
+      tr.appendChild(remainingTd);
+      tr.appendChild(quoteTd);
+      tr.appendChild(deleteTd);
+
+      // Events
+      achievedInput.addEventListener("input", () => {
+        let val = parseFloat(achievedInput.value);
+        if (isNaN(val)) {
+          val = 0;
+        }
+        if (val < 0) val = 0;
+        if (val > 100) val = 100;
+        achievedInput.value = val;
+
+        const remaining = Math.round(100 - val);
+        remainingChip.textContent = remaining + "%";
+
+        remainingChip.classList.remove("low", "mid", "high");
+        const cls = classifyRemaining(remaining);
+        remainingChip.classList.add(cls);
+
+        quoteArea.value = getQuoteForRemaining(remaining);
+      });
+
+      deleteBtn.addEventListener("click", () => {
+        tr.remove();
+      });
+
+      return tr;
+    }
+
+    function addRow() {
+      const row = createRow();
+      tableBody.appendChild(row);
+    }
+
+    function clearTable() {
+      if (confirm("Clear all rows? This cannot be undone.")) {
+        tableBody.innerHTML = "";
+        addRow();
+      }
+    }
+
+    function enterApp() {
+      const first = firstNameInput.value.trim();
+      const last = lastNameInput.value.trim();
+      const displayName = [first, last].filter(Boolean).join(" ") || "Anonymous";
+
+      userTag.innerHTML = `<strong>${displayName}</strong> • Owning the gap, not hiding it`;
+
+      introScreen.style.display = "none";
+      appScreen.style.display = "flex";
+
+      if (tableBody.children.length === 0) {
+        addRow();
+      }
+    }
+
+    function downloadAsPDF() {
+      // Use browser print to generate PDF with styles
+      window.print();
+    }
+
+    // Event bindings
+    enterBtn.addEventListener("click", enterApp);
+    addRowBtn.addEventListener("click", addRow);
+    clearTableBtn.addEventListener("click", clearTable);
+    downloadBtn.addEventListener("click", downloadAsPDF);
+
+    // Allow Enter key on last name to submit
+    lastNameInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        enterApp();
+      }
+    });
+  </script>
+</body>
+</html>
